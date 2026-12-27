@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 
 export interface SnippetItem {
-  id: number;
+  id: string;
   title: string;
   code: string;
   description: string;

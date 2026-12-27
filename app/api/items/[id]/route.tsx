@@ -2,7 +2,7 @@ import { readitems } from "@/lib/items-store";
 import { NextResponse } from "next/server";
 
 interface Props {
-  params: Promise<{ id: number }>;
+  params: Promise<{ id: string }>;
 }
 
 export async function GET(request: Request, { params }: Props) {

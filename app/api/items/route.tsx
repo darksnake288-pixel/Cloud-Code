@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
     const items = await readitems();
     const newItem: SnippetItem = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
       title,
       code,
       description:
