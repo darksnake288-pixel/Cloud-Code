@@ -1,6 +1,7 @@
 
 
-export default function Page() {
+export default async function Page() {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
   return(
     <div>
       <h1>Hekaya </h1>
