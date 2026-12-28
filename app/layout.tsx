@@ -1,5 +1,5 @@
 import { Geist, Geist_Mono, Inter } from "next/font/google"
-
+import  Navbar  from "@/components/ui/Navbar"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, geistHeading.variable)}
     >
       <body>
+        <Navbar/>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
