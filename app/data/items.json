@@ -1,5 +1,14 @@
 [
   {
+    "id": "6f97ffb8-95fd-4f67-a32e-9d59ceea1f6f",
+    "title": "useTest",
+    "code": "<main\n      role=\"status\"\n      aria-busy=\"true\"\n      aria-label=\"Loading snippets\"\n      className=\"mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 animate-pulse\"\n    >\n      <span className=\"sr-only\">Loading snippets...</span>",
+    "description": "test",
+    "language": "typescript",
+    "tag": "react",
+    "createdAt": "2026-12-30T18:45:55.175Z"
+  },
+  {
     "id": "550e8400-e29b-41d4-a716-446655440001",
     "title": "useDebounce Hook",
     "description": "Delays updating a value until after a specified wait time has elapsed.",
