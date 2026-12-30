@@ -6,12 +6,14 @@ import { X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { SnippetCard } from "@/components/ui/SnippetCard";
 import { NewSnippetModal } from "@/components/NewSnippetModal";
+import ItemsLoading from "./loading";
 import type { SnippetItem } from "@/lib/items-store";
 
 const TAGS = ["All", "hooks", "utils", "ui", "api"] as const;
 
 export default function Items() {
   const [items, setItems] = useState<SnippetItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,14 +21,19 @@ export default function Items() {
   const toggleModel = () => setIsModalOpen((prev) => !prev);
 
   useEffect(() => {
-    fetch("/api/items")
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data?.items)) {
-          setItems(data.items);
-        }
-      })
-      .catch((err) => console.error("Failed to fetch snippets:", err));
+    const timer = setTimeout(() => {
+      fetch("/api/items")
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data?.items)) {
+            setItems(data.items);
+          }
+        })
+        .catch((err) => console.error("Failed to fetch snippets:", err))
+        .finally(() => setLoading(false));
+    }, 2000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredItems = useMemo(() => {
@@ -39,7 +46,11 @@ export default function Items() {
       if (!matchesTag) return false;
       if (!query) return true;
 
-      return (
+      if (loading) {
+    return <ItemsLoading />;
+  }
+
+  return (
         item.title.toLowerCase().includes(query) ||
         item.description?.toLowerCase().includes(query) ||
         item.tag?.toLowerCase().includes(query) ||
@@ -48,6 +59,10 @@ export default function Items() {
       );
     });
   }, [items, searchQuery, selectedTag]);
+
+  if (loading) {
+    return <ItemsLoading />;
+  }
 
   return (
     <section className="mx-auto mt-[52px] flex w-full max-w-[1200px] flex-col items-center px-4 sm:px-6 lg:px-8">
