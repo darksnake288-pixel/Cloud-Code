@@ -1,5 +1,6 @@
-import fs from "fs/promises";
-import path from "path";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { snippets } from "@/lib/db/schema";
 
 export interface SnippetItem {
   id: string;
@@ -11,19 +12,67 @@ export interface SnippetItem {
   createdAt: string;
 }
 
-const FILE_PATH = path.join(process.cwd(), "app", "data", "items.json");
+export type SnippetPatch = Partial<
+  Pick<SnippetItem, "title" | "code" | "description" | "language" | "tag">
+>;
 
-export async function readitems(): Promise<SnippetItem[]> {
-  try {
-    const data = await fs.readFile(FILE_PATH, "utf-8");
-    const parsed = JSON.parse(data);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+function toSnippetItem(row: typeof snippets.$inferSelect): SnippetItem {
+  return {
+    id: row.id,
+    title: row.title,
+    code: row.code,
+    description: row.description ?? "",
+    language: row.language,
+    tag: row.tag,
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
-export async function writeitems(data: SnippetItem[]): Promise<void> {
-  await fs.mkdir(path.dirname(FILE_PATH), { recursive: true });
-  await fs.writeFile(FILE_PATH, JSON.stringify(data, null, 2), "utf-8");
+export async function getItems(): Promise<SnippetItem[]> {
+  const rows = await db.select().from(snippets).orderBy(desc(snippets.createdAt));
+  return rows.map(toSnippetItem);
+}
+
+export async function getItem(id: string): Promise<SnippetItem | null> {
+  const [row] = await db.select().from(snippets).where(eq(snippets.id, id)).limit(1);
+  return row ? toSnippetItem(row) : null;
+}
+
+export async function createItem(item: SnippetItem): Promise<SnippetItem> {
+  const [row] = await db
+    .insert(snippets)
+    .values({
+      id: item.id,
+      title: item.title,
+      code: item.code,
+      description: item.description || null,
+      language: item.language || "text",
+      tag: item.tag || "utils",
+      createdAt: new Date(item.createdAt),
+    })
+    .returning();
+  return toSnippetItem(row);
+}
+
+export async function updateItem(id: string, patch: SnippetPatch): Promise<SnippetItem | null> {
+  const [row] = await db
+    .update(snippets)
+    .set({
+      ...(patch.title !== undefined && { title: patch.title }),
+      ...(patch.code !== undefined && { code: patch.code }),
+      ...(patch.description !== undefined && { description: patch.description || null }),
+      ...(patch.language !== undefined && { language: patch.language }),
+      ...(patch.tag !== undefined && { tag: patch.tag }),
+    })
+    .where(eq(snippets.id, id))
+    .returning();
+  return row ? toSnippetItem(row) : null;
+}
+
+export async function deleteItem(id: string): Promise<boolean> {
+  const deleted = await db
+    .delete(snippets)
+    .where(eq(snippets.id, id))
+    .returning({ id: snippets.id });
+  return deleted.length > 0;
 }

@@ -16,7 +16,7 @@ A compact, desktop-first web application built with **Next.js (App Router)**, **
 - **Language:** TypeScript (strict mode)
 - **Styling:** Tailwind CSS
 - **Icons:** `@phosphor-icons/react`
-- **Persistence:** Local JSON store (`app/data/items.json` via `lib/items-store.tsx`)
+- **Persistence:** Neon Postgres via Drizzle ORM (`lib/db/schema.ts`, `lib/items-store.tsx`)
 
 ## API Endpoints
 
