@@ -1,8 +1,16 @@
-import { readitems, writeitems, type SnippetItem } from "@/lib/items-store";
+import {
+  createItem,
+  deleteItem,
+  getItem,
+  getItems,
+  updateItem,
+  type SnippetItem,
+  type SnippetPatch,
+} from "@/lib/items-store";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const items = await readitems();
+  const items = await getItems();
   return NextResponse.json({ items }, { status: 200 });
 }
 
@@ -20,21 +28,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const items = await readitems();
     const newItem: SnippetItem = {
       id: crypto.randomUUID(),
       title,
       code,
       description:
-        typeof body?.description === "string" ? body.description.trim() : undefined,
+        typeof body?.description === "string" ? body.description.trim() : "",
       language:
-        typeof body?.language === "string" ? body.language.trim() : "text",
-      tag: typeof body?.tag === "string" ? body.tag.trim() : "utils",
+        typeof body?.language === "string" && body.language.trim()
+          ? body.language.trim()
+          : "text",
+      tag:
+        typeof body?.tag === "string" && body.tag.trim()
+          ? body.tag.trim()
+          : "utils",
       createdAt: new Date().toISOString(),
     };
 
-    await writeitems([newItem, ...items]);
-    return NextResponse.json(newItem, { status: 201 });
+    const created = await createItem(newItem);
+    return NextResponse.json(created, { status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
@@ -53,15 +65,12 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "id is required" }, { status: 400 });
     }
 
-    const items = await readitems();
-    const index = items.findIndex((item) => String(item.id) === id);
-
-    if (index === -1) {
+    const existing = await getItem(id);
+    if (!existing) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
     }
 
-    const updatedItem: SnippetItem = {
-      ...items[index],
+    const patch: SnippetPatch = {
       ...(typeof body?.title === "string" && { title: body.title.trim() }),
       ...(typeof body?.code === "string" && { code: body.code.trim() }),
       ...(typeof body?.description === "string" && {
@@ -73,9 +82,12 @@ export async function PUT(request: Request) {
       ...(typeof body?.tag === "string" && { tag: body.tag.trim() }),
     };
 
-    const nextItems = [...items];
-    nextItems[index] = updatedItem;
-    await writeitems(nextItems);
+    const updatedItem =
+      Object.keys(patch).length > 0 ? await updateItem(id, patch) : existing;
+
+    if (!updatedItem) {
+      return NextResponse.json({ error: "Item not found" }, { status: 404 });
+    }
 
     return NextResponse.json(updatedItem, { status: 200 });
   } catch (error) {
@@ -101,14 +113,11 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "id is required" }, { status: 400 });
     }
 
-    const items = await readitems();
-    const nextItems = items.filter((item) => String(item.id) !== id);
-
-    if (nextItems.length === items.length) {
+    const deleted = await deleteItem(id);
+    if (!deleted) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
     }
 
-    await writeitems(nextItems);
     return NextResponse.json({ deleted: true, id }, { status: 200 });
   } catch (error) {
     console.error(error);
