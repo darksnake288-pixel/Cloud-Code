@@ -36,15 +36,6 @@
     "createdAt": "2026-12-22T09:15:00.000Z"
   },
   {
-    "id": "550e8400-e29b-41d4-a716-446655440004",
-    "title": "Next.js JSON Error Helper",
-    "description": "Standardized JSON error response helper for Next.js App Router route handlers.",
-    "code": "import { NextResponse } from 'next/server';\n\nexport function apiError(message: string, status = 400) {\n  return NextResponse.json({ error: message }, { status });\n}",
-    "language": "typescript",
-    "tag": "api",
-    "createdAt": "2026-12-23T16:45:00.000Z"
-  },
-  {
     "id": "550e8400-e29b-41d4-a716-446655440005",
     "title": "Copy to Clipboard",
     "description": "Async helper to copy text to the clipboard with a boolean success result.",
