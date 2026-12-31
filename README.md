@@ -1,21 +1,52 @@
-# Next.js template
+# DevSnippets Vault
 
-This is a Next.js template with shadcn/ui.
+A compact, desktop-first web application built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS** for saving, searching, filtering, viewing, copying, editing, and deleting reusable code snippets.
 
-## Adding components
+## Features
 
-To add components to your app, run the following command:
+- **Home Dashboard (`/`):** Quick search, live snippet/tag counters, and a preview of the latest snippets.
+- **All Snippets (`/items`):** Live search across title, description, language, tag, and code, plus tag filter chips (`All`, `hooks`, `utils`, `ui`, `api`), a 3-column responsive grid, and a modal to create new snippets.
+- **Snippet Details (`/items/[id]`):** Breadcrumb navigation, metadata badges, one-click clipboard copy, inline editing, deletion, and a monospace code viewer.
+- **About (`/about`):** Overview of vault capabilities and the tech stack.
+- **Loading States:** Route-level skeleton loaders (`loading.tsx`) for `/`, `/items`, `/items/[id]`, and `/about`.
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router, Server & Client Components, Route Handlers)
+- **Language:** TypeScript (strict mode)
+- **Styling:** Tailwind CSS
+- **Icons:** `@phosphor-icons/react`
+- **Persistence:** Local JSON store (`app/data/items.json` via `lib/items-store.tsx`)
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/items` | List all snippets |
+| `POST` | `/api/items` | Validate (`title`, `code` required) and create a snippet (`201 Created`) |
+| `PUT` | `/api/items` | Update an existing snippet by `id` |
+| `DELETE` | `/api/items` | Delete a snippet by `id` (`?id=` or JSON body) |
+| `GET` | `/api/items/[id]` | Fetch a single snippet by `id` |
+
+## Data Model
+
+```ts
+export interface SnippetItem {
+  id: string;
+  title: string;
+  description?: string;
+  code: string;
+  language?: string;
+  tag?: "hooks" | "utils" | "ui" | "api" | string;
+  createdAt: string;
+}
+```
+
+## Getting Started
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev
 ```
 
-This will place the ui components in the `components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
-```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
