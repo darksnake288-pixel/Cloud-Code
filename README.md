@@ -20,7 +20,7 @@ A compact, desktop-first web application built with **Next.js (App Router)**, **
 
 ### Database connection
 
-The API uses `SNIPPETS_DATABASE_URL` when set, falling back to the Neon integration's `DATABASE_URL`. To use your own Neon database, set `SNIPPETS_DATABASE_URL` to its pooled connection string and run `lib/db/schema.sql` once in that database to create the `snippets` table.
+The API uses `SNIPPETS_POSTGRES_URL` (or `SNIPPETS_DATABASE_URL`) when set to a `postgresql://` connection string, falling back to the Neon integration's `DATABASE_URL`. To use your own Neon database, set one of those variables to its pooled connection string and run `lib/db/schema.sql` once in that database to create the `snippets` table.
 
 ## API Endpoints
 
