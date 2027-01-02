@@ -4,13 +4,14 @@ import * as schema from "./schema";
 
 const globalForDb = globalThis as unknown as { __snippetsPool?: Pool };
 
-const ownConnectionString = process.env.SNIPPETS_DATABASE_URL;
+const ownConnectionString =
+  process.env.SNIPPETS_POSTGRES_URL ?? process.env.SNIPPETS_DATABASE_URL;
 const isPostgresUrl = (value: string | undefined): value is string =>
   Boolean(value && /^postgres(?:ql)?:\/\//.test(value));
 
 if (ownConnectionString && !isPostgresUrl(ownConnectionString)) {
   console.warn(
-    "SNIPPETS_DATABASE_URL is not a PostgreSQL connection string (expected postgresql://...); using DATABASE_URL instead.",
+    "SNIPPETS_POSTGRES_URL is not a PostgreSQL connection string (expected postgresql://...); using DATABASE_URL instead.",
   );
 }
 
